@@ -2,6 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>บัตรผ่านนำรถออก (E-Pass)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -40,7 +42,6 @@
       font-size: 20px;
       font-weight: 700;
       color: var(--primary-dark);
-      letter-spacing: 0.2px;
     }
     .pass-id {
       font-size: 15px;
@@ -120,7 +121,6 @@
       color: #92400e;
     }
 
-    /* ส่วนบันทึกเวลาป้อม รปภ. */
     .gate-section {
       margin-top: 18px;
       padding-top: 16px;
@@ -138,6 +138,7 @@
       display: flex;
       justify-content: space-between;
     }
+
     .btn {
       width: 100%;
       padding: 13px;
@@ -147,14 +148,12 @@
       font-weight: 600;
       cursor: pointer;
       margin-top: 8px;
-      transition: opacity 0.15s;
     }
     .btn:active { opacity: 0.85; }
     .btn-out { background: var(--primary-dark); color: #ffffff; }
     .btn-in  { background: #0284c7; color: #ffffff; }
-    .btn-refresh { background: #e2e8f0; color: #1e293b; margin-top: 12px; }
+    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 13px; padding: 10px; margin-top: 14px; }
 
-    /* PIN Modal */
     .pin-panel {
       display: none;
       margin-top: 12px;
@@ -179,7 +178,6 @@
     .btn-confirm { background: var(--primary-dark); color: #fff; }
     .btn-cancel  { background: #cbd5e1; color: #1e293b; }
 
-    /* State & Search */
     .center-box { padding: 36px 20px; text-align: center; }
     .spinner {
       width: 36px; height: 36px; border: 4px solid #e2e8f0;
@@ -197,13 +195,13 @@
   <div class="container">
     <div class="header">
       <h1>บัตรผ่านนำรถออก (E-Pass)</h1>
-      <div class="pass-id" id="headerPassId"><?= passId || 'กำลังตรวจสอบ...' ?></div>
+      <div class="pass-id" id="headerPassId">กำลังตรวจสอบ...</div>
     </div>
 
     <!-- หน้าจอโหลดข้อมูล -->
     <div id="loadingView" class="center-box">
       <div class="spinner"></div>
-      <div style="color: #475569; font-size: 14px;">กำลังดึงข้อมูลใบอนุญาต...</div>
+      <div style="color: #475569; font-size: 14px;">กำลังค้นหาข้อมูลในระบบ...</div>
     </div>
 
     <!-- หน้าจอค้นหา / ไม่พบข้อมูล -->
@@ -280,37 +278,60 @@
             </div>
           </div>
         </div>
+
+        <button class="btn btn-secondary" onclick="resetToSearch()">ค้นหาเลขที่ใบคำขออื่น</button>
       </div>
     </div>
   </div>
 
   <script>
-    let currentPassId = "<?= passId ?>".trim();
+    const API_URL = "https://script.google.com/macros/s/AKfycbw2aMxFC411jF6BBN04rdKiDqPkMxjhVpJ233iy79MUMBfGt-J6zQc_HMY4iRjNHk7I/exec";
+    let currentPassId = "";
     let pendingAction = "";
 
-    window.onload = function() {
-      if (currentPassId) {
-        loadPass(currentPassId);
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const idFromUrl = (params.get('id') || '').trim();
+
+      if (idFromUrl) {
+        currentPassId = idFromUrl;
+        document.getElementById('headerPassId').innerText = idFromUrl;
+        loadPass(idFromUrl);
       } else {
+        document.getElementById('headerPassId').innerText = "ค้นหาใบผ่านนำรถออก";
         showNotFound("กรุณาสแกน QR Code หรือกรอกเลขที่ใบคำขอ");
       }
-    };
+    });
 
     function searchManual() {
       const val = document.getElementById('manualIdInput').value.trim();
       if (!val) return;
       currentPassId = val;
+      // อัปเดต URL บนเบราว์เซอร์โดยไม่รีเฟรชหน้า
+      const newUrl = window.location.pathname + '?id=' + encodeURIComponent(val);
+      window.history.replaceState({}, '', newUrl);
+
       document.getElementById('headerPassId').innerText = val;
       document.getElementById('notFoundView').style.display = 'none';
       document.getElementById('loadingView').style.display = 'block';
       loadPass(val);
     }
 
-    function loadPass(id) {
-      google.script.run
-        .withSuccessHandler(renderPass)
-        .withFailureHandler(err => showNotFound("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message))
-        .getPassData(id);
+    function resetToSearch() {
+      document.getElementById('passView').style.display = 'none';
+      document.getElementById('manualIdInput').value = '';
+      document.getElementById('headerPassId').innerText = "ค้นหาใบผ่านนำรถออก";
+      showNotFound("กรอกเลขที่ใบคำขอที่ต้องการตรวจสอบ");
+    }
+
+    async function loadPass(id) {
+      try {
+        const res = await fetch(API_URL + "?id=" + encodeURIComponent(id));
+        const data = await res.json();
+        renderPass(data);
+      } catch (err) {
+        showNotFound("ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+      }
     }
 
     function showNotFound(msg) {
@@ -323,7 +344,7 @@
     function renderPass(res) {
       document.getElementById('loadingView').style.display = 'none';
       if (!res || !res.found) {
-        showNotFound(res ? res.message : "ไม่พบข้อมูล");
+        showNotFound(res ? res.message : "ไม่พบข้อมูลในระบบ");
         return;
       }
 
@@ -367,7 +388,6 @@
         remarkBox.style.display = 'none';
       }
 
-      // แสดงส่วนปุ่มบันทึกเวลาป้อม รปภ. เฉพาะรายการที่อนุมัติแล้ว
       const gateSection = document.getElementById('gateSection');
       if (status.toLowerCase() === 'approve') {
         gateSection.style.display = 'block';
@@ -378,80 +398,4 @@
     }
 
     function updateGateUI(actualOut, actualIn) {
-      const outLog = document.getElementById('actualOutLog');
-      const inLog = document.getElementById('actualInLog');
-      const btnOut = document.getElementById('btnGateOut');
-      const btnIn = document.getElementById('btnGateIn');
-
-      if (actualOut) {
-        outLog.style.display = 'flex';
-        outLog.innerHTML = '<span>เวลาออกจริง:</span><strong>' + actualOut + '</strong>';
-        btnOut.style.display = 'none';
-        btnIn.style.display = actualIn ? 'none' : 'block';
-      } else {
-        outLog.style.display = 'none';
-        btnOut.style.display = 'block';
-        btnIn.style.display = 'none';
-      }
-
-      if (actualIn) {
-        inLog.style.display = 'flex';
-        inLog.innerHTML = '<span>เวลากลับเข้าจริง:</span><strong>' + actualIn + '</strong>';
-      } else {
-        inLog.style.display = 'none';
-      }
-    }
-
-    function openPinPrompt(action) {
-      pendingAction = action;
-      document.getElementById('pinPromptLabel').innerText =
-        action === 'OUT' ? 'ยืนยันบันทึกเวลารถออกจริง (ใส่ PIN)' : 'ยืนยันบันทึกเวลารถกลับเข้าจริง (ใส่ PIN)';
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinError').style.display = 'none';
-      document.getElementById('pinPanel').style.display = 'block';
-      document.getElementById('pinInput').focus();
-    }
-
-    function closePinPrompt() {
-      document.getElementById('pinPanel').style.display = 'none';
-      pendingAction = '';
-    }
-
-    function submitGateAction() {
-      const pin = document.getElementById('pinInput').value.trim();
-      const errEl = document.getElementById('pinError');
-      if (!pin) {
-        errEl.innerText = 'กรุณากรอกรหัส PIN';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      const btn = document.getElementById('btnConfirmPin');
-      btn.disabled = true;
-      btn.innerText = 'กำลังบันทึก...';
-
-      google.script.run
-        .withSuccessHandler(res => {
-          btn.disabled = false;
-          btn.innerText = 'ยืนยันบันทึก';
-          if (!res || !res.success) {
-            errEl.innerText = res ? res.message : 'บันทึกไม่สำเร็จ';
-            errEl.style.display = 'block';
-            return;
-          }
-          closePinPrompt();
-          if (res.data) {
-            updateGateUI(res.data.ActualTimeOut, res.data.ActualTimeIn);
-          }
-        })
-        .withFailureHandler(err => {
-          btn.disabled = false;
-          btn.innerText = 'ยืนยันบันทึก';
-          errEl.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
-          errEl.style.display = 'block';
-        })
-        .recordGateAction(currentPassId, pendingAction, pin);
-    }
-  </script>
-</body>
-</html>
+      const outLog = document.getElementById('actualOut
