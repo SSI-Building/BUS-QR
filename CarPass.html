@@ -299,7 +299,7 @@
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
     .gate-btn:active { transform: scale(0.97); opacity: 0.9; }
-    .gate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .gate-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
     .gate-btn-out { background: var(--out-color); }
     .gate-btn-in  { background: var(--in-color); }
 
@@ -520,9 +520,14 @@
   <script>
     const LIFF_ID = "2007956727-JedBBlK2";
     const API_URL = "https://script.google.com/macros/s/AKfycbw2aMxFC411jF6BBN04rdKiDqPkMxjhVpJ233iy79MUMBfGt-J6zQc_HMY4iRjNHk7I/exec";
+    const OTHER_BUTTON_LOCK_MS = 15000;
 
     let currentPassId = "";
     let lineProfile = { userId: "", displayName: "", pictureUrl: "" };
+    let latestGateData = null;
+    let lockedOtherType = null; // 'OUT' หรือ 'IN' (ปุ่มฝั่งตรงข้ามที่ถูกสั่งล็อก)
+    let lockUntilTimestamp = 0;
+    let lockCountdownTimer = null;
 
     function extractPassIdFromUrl() {
       const params = new URLSearchParams(window.location.search);
@@ -533,6 +538,65 @@
         id = (stateParams.get('id') || '').trim();
       }
       return id;
+    }
+
+    function getRemainingLockSeconds(targetType) {
+      if (!lockedOtherType || lockedOtherType !== targetType) return 0;
+      const diffMs = lockUntilTimestamp - Date.now();
+      if (diffMs <= 0) {
+        lockedOtherType = null;
+        lockUntilTimestamp = 0;
+        return 0;
+      }
+      return Math.ceil(diffMs / 1000);
+    }
+
+    function startOtherButtonLock(recordedActionType) {
+      lockedOtherType = recordedActionType === 'OUT' ? 'IN' : 'OUT';
+      lockUntilTimestamp = Date.now() + OTHER_BUTTON_LOCK_MS;
+
+      if (lockCountdownTimer) {
+        clearInterval(lockCountdownTimer);
+      }
+
+      refreshGateLockState();
+      lockCountdownTimer = setInterval(() => {
+        const secLeft = getRemainingLockSeconds(lockedOtherType);
+        if (secLeft <= 0) {
+          clearInterval(lockCountdownTimer);
+          lockCountdownTimer = null;
+        }
+        refreshGateLockState();
+      }, 250);
+    }
+
+    function refreshGateLockState() {
+      const btnOut = document.getElementById('btnOut');
+      const btnIn = document.getElementById('btnIn');
+
+      if (btnOut) {
+        const secOut = getRemainingLockSeconds('OUT');
+        const subOut = btnOut.querySelector('.gate-btn-sub');
+        if (secOut > 0) {
+          btnOut.disabled = true;
+          if (subOut) subOut.innerText = `รออีก ${secOut} วิ`;
+        } else if (btnOut.dataset.submitting !== '1') {
+          btnOut.disabled = false;
+          if (subOut) subOut.innerText = 'รถออกนอกโรงงาน';
+        }
+      }
+
+      if (btnIn) {
+        const secIn = getRemainingLockSeconds('IN');
+        const subIn = btnIn.querySelector('.gate-btn-sub');
+        if (secIn > 0) {
+          btnIn.disabled = true;
+          if (subIn) subIn.innerText = `รออีก ${secIn} วิ`;
+        } else if (btnIn.dataset.submitting !== '1') {
+          btnIn.disabled = false;
+          if (subIn) subIn.innerText = 'รถกลับเข้าโรงงาน';
+        }
+      }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -661,6 +725,7 @@
     }
 
     function updateGateUI(d) {
+      latestGateData = d;
       const slotOut = document.getElementById('slotOut');
       const slotIn = document.getElementById('slotIn');
 
@@ -701,9 +766,16 @@
           </button>
         `;
       }
+
+      refreshGateLockState();
     }
 
     async function submitGateAction(actionType) {
+      const otherType = actionType === 'OUT' ? 'IN' : 'OUT';
+      if (getRemainingLockSeconds(otherType) > 0) {
+        return;
+      }
+
       if (!lineProfile.userId) {
         alert('ไม่พบบัญชี LINE กรุณาเปิดผ่านแอป LINE เพื่อบันทึกเวลา');
         return;
@@ -711,6 +783,7 @@
 
       const btn = document.getElementById(actionType === 'OUT' ? 'btnOut' : 'btnIn');
       if (btn) {
+        btn.dataset.submitting = '1';
         btn.disabled = true;
         btn.querySelector('.gate-btn-label').innerText = 'กำลังบันทึก...';
       }
@@ -733,21 +806,26 @@
         if (!res || !res.success) {
           alert(res ? res.message : 'บันทึกไม่สำเร็จ');
           if (btn) {
+            btn.dataset.submitting = '0';
             btn.disabled = false;
             btn.querySelector('.gate-btn-label').innerText = actionType === 'OUT' ? 'บันทึกเวลาออก' : 'บันทึกเวลาเข้า';
           }
+          refreshGateLockState();
           return;
         }
 
         if (res.data) {
           updateGateUI(res.data);
         }
+        startOtherButtonLock(actionType);
       } catch (err) {
         alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
         if (btn) {
+          btn.dataset.submitting = '0';
           btn.disabled = false;
           btn.querySelector('.gate-btn-label').innerText = actionType === 'OUT' ? 'บันทึกเวลาออก' : 'บันทึกเวลาเข้า';
         }
+        refreshGateLockState();
       }
     }
 
