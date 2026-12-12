@@ -6,6 +6,7 @@
   <title>บัตรผ่านนำรถออก (E-Pass)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
       --primary-dark: #0b4f32;
@@ -16,9 +17,7 @@
       --warn-bg: #fef3c7;
       --warn-text: #b45309;
       --out-color: #d97706;
-      --out-hover: #b45309;
       --in-color: #0284c7;
-      --in-hover: #0369a1;
       --bg-page: #f1f5f9;
       --text-main: #0f172a;
       --text-muted: #64748b;
@@ -37,22 +36,41 @@
       overflow: hidden;
     }
 
+    /* แถบโปรไฟล์ รปภ. จาก LINE */
+    .guard-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .guard-info { display: flex; align-items: center; gap: 8px; }
+    .guard-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #334155;
+      border: 1.5px solid #22c55e;
+    }
+    .guard-badge {
+      background: #15803d;
+      color: #ffffff;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .header {
-      padding: 18px 16px 14px;
+      padding: 16px 16px 12px;
       text-align: center;
       background: #ffffff;
     }
-    .header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-    .pass-id {
-      font-size: 15px;
-      font-weight: 600;
-      color: #334155;
-      margin-top: 4px;
-    }
+    .header h1 { font-size: 20px; font-weight: 700; color: var(--primary-dark); }
+    .pass-id { font-size: 15px; font-weight: 600; color: #334155; margin-top: 4px; }
 
     .status-banner {
       padding: 12px 16px;
@@ -146,7 +164,7 @@
     }
 
     .gate-btn {
-      width: 100%; /* <-- เพิ่มบรรทัดนี้เข้าไป */
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -157,11 +175,12 @@
       border-radius: 14px;
       color: #ffffff;
       cursor: pointer;
-      min-height: 104px;
+      min-height: 112px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
     .gate-btn:active { transform: scale(0.97); opacity: 0.9; }
+    .gate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .gate-btn-out { background: var(--out-color); }
     .gate-btn-in  { background: var(--in-color); }
 
@@ -177,90 +196,55 @@
       font-weight: 700;
       margin-bottom: 6px;
     }
-    .gate-btn-label {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-    .gate-btn-sub {
-      font-size: 11px;
-      opacity: 0.92;
-      margin-top: 3px;
-    }
+    .gate-btn-label { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .gate-btn-sub { font-size: 11px; opacity: 0.92; margin-top: 3px; }
 
-    /* การ์ดแสดงผลเมื่อบันทึกเวลาแล้ว */
     .gate-done-card {
+      width: 100%;
       background: #f0fdf4;
       border: 1.5px solid #86efac;
       border-radius: 14px;
-      padding: 14px 10px;
+      padding: 12px 8px;
       text-align: center;
-      min-height: 104px;
+      min-height: 112px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-    .gate-done-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #15803d;
-      margin-bottom: 4px;
+    .gate-done-badge { font-size: 12px; font-weight: 700; color: #15803d; margin-bottom: 3px; }
+    .gate-done-time { font-size: 12.5px; font-weight: 600; color: #0f172a; line-height: 1.3; }
+    .gate-recorder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: #334155;
     }
-    .gate-done-time {
-      font-size: 13px;
-      font-weight: 600;
-      color: #0f172a;
-      line-height: 1.3;
+    .gate-recorder img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
     }
 
-    /* PIN Modal */
-    .pin-panel {
-      display: none;
-      margin-top: 14px;
-      background: #f8fafc;
-      border: 1.5px solid #94a3b8;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-    }
-    .pin-action-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
+    /* ปุ่มสแกน QR คันถัดไป */
+    .btn-scan-next {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: #1e293b;
       color: #ffffff;
-      margin-bottom: 8px;
-    }
-    .badge-out { background: var(--out-color); }
-    .badge-in  { background: var(--in-color); }
-
-    .pin-input {
-      width: 170px;
-      font-size: 22px;
-      letter-spacing: 6px;
-      text-align: center;
-      padding: 8px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      margin: 8px 0 10px;
-      background: #ffffff;
-    }
-    .pin-actions { display: flex; gap: 8px; }
-    .pin-actions button {
-      flex: 1;
-      padding: 11px;
-      border-radius: 8px;
       border: none;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      display: none;
     }
-    .btn-confirm { background: var(--primary-dark); color: #fff; }
-    .btn-cancel  { background: #cbd5e1; color: #1e293b; }
 
-    /* State & Reload */
     .center-box { padding: 36px 20px; text-align: center; }
     .spinner {
       width: 36px; height: 36px; border: 4px solid #e2e8f0;
@@ -283,6 +267,15 @@
 </head>
 <body>
   <div class="container">
+    <!-- แถบแสดงชื่อและรูปโปรไฟล์ LINE ของ รปภ. -->
+    <div class="guard-bar" id="guardBar" style="display: none;">
+      <div class="guard-info">
+        <img id="guardAvatar" class="guard-avatar" src="" alt="">
+        <span id="guardNameText">-</span>
+      </div>
+      <span class="guard-badge">LINE LIFF</span>
+    </div>
+
     <div class="header">
       <h1>บัตรผ่านนำรถออก (E-Pass)</h1>
       <div class="pass-id" id="headerPassId">กำลังตรวจสอบ...</div>
@@ -291,13 +284,14 @@
     <!-- หน้าจอโหลดข้อมูล -->
     <div id="loadingView" class="center-box">
       <div class="spinner"></div>
-      <div style="color: #475569; font-size: 14px;">กำลังค้นหาข้อมูลในระบบ...</div>
+      <div style="color: #475569; font-size: 14px;">กำลังเชื่อมต่อ LINE และค้นหาข้อมูล...</div>
     </div>
 
     <!-- หน้าจอไม่พบข้อมูล / ข้อผิดพลาด -->
     <div id="notFoundView" class="center-box" style="display: none;">
       <div id="notFoundMsg" style="color: #b91c1c; font-weight: 600; font-size: 15px;"></div>
       <button id="btnReload" class="btn-reload" onclick="reloadCurrentPass()" style="display: none;">โหลดข้อมูลอีกครั้ง</button>
+      <button id="btnScanEmpty" class="btn-scan-next" onclick="scanNextQr()">สแกน QR Code</button>
     </div>
 
     <!-- หน้าจอแสดงผลข้อมูล E-Pass -->
@@ -351,50 +345,77 @@
         <!-- ส่วนบันทึกเวลาเข้า-ออกหน้าป้อม รปภ. -->
         <div id="gateSection" class="gate-section" style="display: none;">
           <div class="gate-title">บันทึกเวลาเข้า–ออกหน้าป้อม รปภ.</div>
-
           <div class="gate-grid">
-            <!-- ช่องซ้าย: บันทึกเวลาออก -->
             <div id="slotOut"></div>
-            <!-- ช่องขวา: บันทึกเวลาเข้า -->
             <div id="slotIn"></div>
           </div>
-
-          <div id="pinPanel" class="pin-panel">
-            <div><span id="pinActionBadge" class="pin-action-badge"></span></div>
-            <div style="font-size: 13px; color: #334155;">กรอกรหัส PIN ป้อม รปภ. เพื่อยืนยัน</div>
-            <input type="password" inputmode="numeric" maxlength="6" id="pinInput" class="pin-input" placeholder="••••">
-            <div id="pinError" style="color: #b91c1c; font-size: 13px; margin-bottom: 8px; display: none;"></div>
-            <div class="pin-actions">
-              <button class="btn-cancel" onclick="closePinPrompt()">ยกเลิก</button>
-              <button id="btnConfirmPin" class="btn-confirm" onclick="submitGateAction()">ยืนยันบันทึก</button>
-            </div>
-          </div>
         </div>
+
+        <button id="btnScanNext" class="btn-scan-next" onclick="scanNextQr()">สแกน QR คันถัดไป</button>
       </div>
     </div>
   </div>
 
   <script>
+    const LIFF_ID = "2007956727-JedBBlK2";
     const API_URL = "https://script.google.com/macros/s/AKfycbw2aMxFC411jF6BBN04rdKiDqPkMxjhVpJ233iy79MUMBfGt-J6zQc_HMY4iRjNHk7I/exec";
+
     let currentPassId = "";
-    let pendingAction = "";
+    let lineProfile = { userId: "", displayName: "", pictureUrl: "" };
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function extractPassIdFromUrl() {
       const params = new URLSearchParams(window.location.search);
-      const idFromUrl = (params.get('id') || '').trim();
+      let id = (params.get('id') || '').trim();
+      if (!id && params.get('liff.state')) {
+        const stateStr = params.get('liff.state');
+        const stateParams = new URLSearchParams(stateStr.startsWith('?') ? stateStr : '?' + stateStr);
+        id = (stateParams.get('id') || '').trim();
+      }
+      return id;
+    }
 
-      if (idFromUrl) {
-        currentPassId = idFromUrl;
-        document.getElementById('headerPassId').innerText = idFromUrl;
-        loadPass(idFromUrl);
-      } else {
-        document.getElementById('headerPassId').innerText = "ไม่พบรหัสเอกสาร";
-        showNotFound("กรุณาสแกน QR Code จากบัตรผ่านนำรถออก (E-Pass)", false);
+    window.addEventListener('DOMContentLoaded', async () => {
+      currentPassId = extractPassIdFromUrl();
+      if (currentPassId) {
+        document.getElementById('headerPassId').innerText = currentPassId;
       }
 
-      document.getElementById('pinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submitGateAction();
-      });
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+
+        const profile = await liff.getProfile();
+        lineProfile = {
+          userId: profile.userId || "",
+          displayName: profile.displayName || "",
+          pictureUrl: profile.pictureUrl || ""
+        };
+
+        document.getElementById('guardBar').style.display = 'flex';
+        if (lineProfile.pictureUrl) {
+          document.getElementById('guardAvatar').src = lineProfile.pictureUrl;
+        } else {
+          document.getElementById('guardAvatar').style.display = 'none';
+        }
+        document.getElementById('guardNameText').innerText = lineProfile.displayName;
+
+        if (liff.isInClient()) {
+          document.getElementById('btnScanNext').style.display = 'block';
+          document.getElementById('btnScanEmpty').style.display = 'block';
+        }
+      } catch (err) {
+        console.warn("LIFF init warning:", err);
+      }
+
+      if (currentPassId) {
+        loadPass(currentPassId);
+      } else {
+        document.getElementById('headerPassId').innerText = "พร้อมสแกนตรวจสอบ";
+        showNotFound("กรุณาสแกน QR Code จากบัตรผ่านนำรถออก (E-Pass)", false);
+      }
     });
 
     function reloadCurrentPass() {
@@ -472,26 +493,28 @@
       const gateSection = document.getElementById('gateSection');
       if (status.toLowerCase() === 'approve') {
         gateSection.style.display = 'block';
-        updateGateUI(d.ActualTimeOut, d.ActualTimeIn);
+        updateGateUI(d);
       } else {
         gateSection.style.display = 'none';
       }
     }
 
-    function updateGateUI(actualOut, actualIn) {
+    function updateGateUI(d) {
       const slotOut = document.getElementById('slotOut');
       const slotIn = document.getElementById('slotIn');
 
-      if (actualOut) {
+      if (d && d.ActualTimeOut) {
+        const picHtml = d.GuardOutPicture ? `<img src="${d.GuardOutPicture}" alt="">` : '';
         slotOut.innerHTML = `
           <div class="gate-done-card">
             <div class="gate-done-badge">✓ บันทึกเวลาออกแล้ว</div>
-            <div class="gate-done-time">${actualOut}</div>
+            <div class="gate-done-time">${d.ActualTimeOut}</div>
+            <div class="gate-recorder">${picHtml}<span>${d.GuardOutName || '-'}</span></div>
           </div>
         `;
       } else {
         slotOut.innerHTML = `
-          <button type="button" class="gate-btn gate-btn-out" onclick="openPinPrompt('OUT')">
+          <button type="button" id="btnOut" class="gate-btn gate-btn-out" onclick="submitGateAction('OUT')">
             <div class="gate-btn-icon">↗</div>
             <div class="gate-btn-label">บันทึกเวลาออก</div>
             <div class="gate-btn-sub">รถออกนอกโรงงาน</div>
@@ -499,16 +522,18 @@
         `;
       }
 
-      if (actualIn) {
+      if (d && d.ActualTimeIn) {
+        const picHtml = d.GuardInPicture ? `<img src="${d.GuardInPicture}" alt="">` : '';
         slotIn.innerHTML = `
           <div class="gate-done-card">
             <div class="gate-done-badge">✓ บันทึกเวลาเข้าแล้ว</div>
-            <div class="gate-done-time">${actualIn}</div>
+            <div class="gate-done-time">${d.ActualTimeIn}</div>
+            <div class="gate-recorder">${picHtml}<span>${d.GuardInName || '-'}</span></div>
           </div>
         `;
       } else {
         slotIn.innerHTML = `
-          <button type="button" class="gate-btn gate-btn-in" onclick="openPinPrompt('IN')">
+          <button type="button" id="btnIn" class="gate-btn gate-btn-in" onclick="submitGateAction('IN')">
             <div class="gate-btn-icon">↙</div>
             <div class="gate-btn-label">บันทึกเวลาเข้า</div>
             <div class="gate-btn-sub">รถกลับเข้าโรงงาน</div>
@@ -517,42 +542,17 @@
       }
     }
 
-    function openPinPrompt(action) {
-      pendingAction = action;
-      const badge = document.getElementById('pinActionBadge');
-      badge.className = 'pin-action-badge';
-
-      if (action === 'OUT') {
-        badge.classList.add('badge-out');
-        badge.innerText = '↗ กำลังบันทึก: เวลาออก (OUT)';
-      } else {
-        badge.classList.add('badge-in');
-        badge.innerText = '↙ กำลังบันทึก: เวลาเข้า (IN)';
-      }
-
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinError').style.display = 'none';
-      document.getElementById('pinPanel').style.display = 'block';
-      document.getElementById('pinInput').focus();
-    }
-
-    function closePinPrompt() {
-      document.getElementById('pinPanel').style.display = 'none';
-      pendingAction = '';
-    }
-
-    async function submitGateAction() {
-      const pin = document.getElementById('pinInput').value.trim();
-      const errEl = document.getElementById('pinError');
-      if (!pin) {
-        errEl.innerText = 'กรุณากรอกรหัส PIN';
-        errEl.style.display = 'block';
+    async function submitGateAction(actionType) {
+      if (!lineProfile.userId) {
+        alert('ไม่พบบัญชี LINE กรุณาเปิดผ่านแอป LINE เพื่อบันทึกเวลา');
         return;
       }
 
-      const btn = document.getElementById('btnConfirmPin');
-      btn.disabled = true;
-      btn.innerText = 'กำลังบันทึก...';
+      const btn = document.getElementById(actionType === 'OUT' ? 'btnOut' : 'btnIn');
+      if (btn) {
+        btn.disabled = true;
+        btn.querySelector('.gate-btn-label').innerText = 'กำลังบันทึก...';
+      }
 
       try {
         const response = await fetch(API_URL, {
@@ -561,30 +561,57 @@
           body: JSON.stringify({
             action: 'gate',
             passId: currentPassId,
-            actionType: pendingAction,
-            pin: pin
+            actionType: actionType,
+            lineUserId: lineProfile.userId,
+            lineDisplayName: lineProfile.displayName,
+            linePictureUrl: lineProfile.pictureUrl
           })
         });
 
         const res = await response.json();
-        btn.disabled = false;
-        btn.innerText = 'ยืนยันบันทึก';
-
         if (!res || !res.success) {
-          errEl.innerText = res ? res.message : 'บันทึกไม่สำเร็จ';
-          errEl.style.display = 'block';
+          alert(res ? res.message : 'บันทึกไม่สำเร็จ');
+          if (btn) {
+            btn.disabled = false;
+            btn.querySelector('.gate-btn-label').innerText = actionType === 'OUT' ? 'บันทึกเวลาออก' : 'บันทึกเวลาเข้า';
+          }
           return;
         }
 
-        closePinPrompt();
         if (res.data) {
-          updateGateUI(res.data.ActualTimeOut, res.data.ActualTimeIn);
+          updateGateUI(res.data);
         }
       } catch (err) {
-        btn.disabled = false;
-        btn.innerText = 'ยืนยันบันทึก';
-        errEl.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message;
-        errEl.style.display = 'block';
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.querySelector('.gate-btn-label').innerText = actionType === 'OUT' ? 'บันทึกเวลาออก' : 'บันทึกเวลาเข้า';
+        }
+      }
+    }
+
+    async function scanNextQr() {
+      try {
+        if (!liff.scanCodeV2) {
+          alert('อุปกรณ์นี้ไม่รองรับการสแกนในหน้าเว็บ กรุณาสแกนผ่านตัวสแกนของแอป LINE');
+          return;
+        }
+        const result = await liff.scanCodeV2();
+        if (result && result.value) {
+          let scannedId = result.value.trim();
+          if (scannedId.includes('id=')) {
+            const urlObj = new URL(scannedId);
+            scannedId = urlObj.searchParams.get('id') || scannedId;
+          }
+          currentPassId = scannedId;
+          document.getElementById('headerPassId').innerText = scannedId;
+          document.getElementById('passView').style.display = 'none';
+          document.getElementById('notFoundView').style.display = 'none';
+          document.getElementById('loadingView').style.display = 'block';
+          loadPass(scannedId);
+        }
+      } catch (err) {
+        console.warn('Scan cancelled or failed:', err);
       }
     }
   </script>
