@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-dark: #0b4f32;
+      --mint-bg: #d1f2e1;
+      --mint-text: #0d683f;
+      --danger-bg: #fde8e8;
+      --danger-text: #b91c1c;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --bg-page: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); padding: 14px; display: flex; justify-content: center; }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px 16px 14px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: 0.2px;
+    }
+    .pass-id {
+      font-size: 15px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    .status-banner {
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .status-approved { background: var(--mint-bg); color: var(--mint-text); }
+    .status-rejected { background: var(--danger-bg); color: var(--danger-text); }
+    .status-pending  { background: var(--warn-bg); color: var(--warn-text); }
+
+    .content { padding: 18px 16px 22px; }
+
+    .vehicle-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .vehicle-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+    .plate-number { font-size: 26px; font-weight: 700; color: var(--text-main); line-height: 1.25; }
+    .province-name { font-size: 16px; font-weight: 600; color: var(--primary-dark); margin-bottom: 6px; }
+    .vehicle-meta {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .time-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .time-box .label { font-size: 12px; color: var(--text-muted); }
+    .time-box .val { font-size: 14px; font-weight: 600; color: var(--text-main); margin-top: 2px; }
+
+    .detail-list { border-top: 1px solid var(--border-color); padding-top: 10px; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border-color);
+      gap: 12px;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
+    .detail-val { font-size: 14px; font-weight: 500; color: var(--text-main); text-align: right; word-break: break-word; }
+
+    .remark-box {
+      margin-top: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #92400e;
+    }
+
+    /* ส่วนบันทึกเวลาป้อม รปภ. */
+    .gate-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border-color);
+    }
+    .gate-title { font-size: 14px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
+    .gate-log {
+      font-size: 13px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-out { background: var(--primary-dark); color: #ffffff; }
+    .btn-in  { background: #0284c7; color: #ffffff; }
+    .btn-refresh { background: #e2e8f0; color: #1e293b; margin-top: 12px; }
+
+    /* PIN Modal */
+    .pin-panel {
+      display: none;
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .pin-input {
+      width: 160px;
+      font-size: 20px;
+      letter-spacing: 6px;
+      text-align: center;
+      padding: 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    .pin-actions { display: flex; gap: 8px; }
+    .pin-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+    .btn-confirm { background: var(--primary-dark); color: #fff; }
+    .btn-cancel  { background: #cbd5e1; color: #1e293b; }
+
+    /* State & Search */
+    .center-box { padding: 36px 20px; text-align: center; }
+    .spinner {
+      width: 36px; height: 36px; border: 4px solid #e2e8f0;
+      border-top-color: var(--primary-dark); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .search-input {
+      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; font-size: 15px; margin-top: 12px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>บัตรผ่านนำรถออก (E-Pass)</h1>
+      <div class="pass-id" id="headerPassId"><?= passId || 'กำลังตรวจสอบ...' ?></div>
+    </div>
+
+    <!-- หน้าจอโหลดข้อมูล -->
+    <div id="loadingView" class="center-box">
+      <div class="spinner"></div>
+      <div style="color: #475569; font-size: 14px;">กำลังดึงข้อมูลใบอนุญาต...</div>
+    </div>
+
+    <!-- หน้าจอค้นหา / ไม่พบข้อมูล -->
+    <div id="notFoundView" class="center-box" style="display: none;">
+      <div id="notFoundMsg" style="color: #b91c1c; font-weight: 600; font-size: 15px;"></div>
+      <input type="text" id="manualIdInput" class="search-input" placeholder="กรอกเลขที่ใบคำขอ เช่น OUT-20261211-101725">
+      <button class="btn btn-out" onclick="searchManual()">ค้นหาข้อมูล</button>
+    </div>
+
+    <!-- หน้าจอแสดงผลข้อมูล E-Pass -->
+    <div id="passView" style="display: none;">
+      <div id="statusBanner" class="status-banner"></div>
+
+      <div class="content">
+        <div class="vehicle-card">
+          <div class="vehicle-label">ข้อมูลรถที่ได้รับอนุญาต</div>
+          <div class="plate-number" id="valPlate">-</div>
+          <div class="province-name" id="valProvince">-</div>
+          <div class="vehicle-meta" id="valVehicleMeta">-</div>
+        </div>
+
+        <div class="time-grid">
+          <div class="time-box">
+            <div class="label">เวลาออก (Time Out)</div>
+            <div class="val" id="valTimeOut">-</div>
+          </div>
+          <div class="time-box">
+            <div class="label">เวลากลับเข้า (Time Return)</div>
+            <div class="val" id="valTimeReturn">-</div>
+          </div>
+        </div>
+
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-key">ผู้ขอใช้รถ</span>
+            <span class="detail-val" id="valRequester">-</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">แผนก / หน่วยงาน</span>
+            <span class="detail-val" id="valDept">-</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">วัตถุประสงค์</span>
+            <span class="detail-val" id="valPurpose">-</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">ผู้อนุมัติ</span>
+            <span class="detail-val" id="valApprover">-</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">วันเวลาที่อนุมัติ</span>
+            <span class="detail-val" id="valApprovedDate">-</span>
+          </div>
+        </div>
+
+        <div id="remarkBox" class="remark-box" style="display: none;"></div>
+
+        <!-- ส่วนบันทึกเวลาเข้า-ออกหน้าป้อม รปภ. -->
+        <div id="gateSection" class="gate-section" style="display: none;">
+          <div class="gate-title">บันทึกเวลาเข้า–ออกหน้าป้อม รปภ.</div>
+          <div id="actualOutLog" class="gate-log" style="display: none;"></div>
+          <div id="actualInLog" class="gate-log" style="display: none;"></div>
+
+          <button id="btnGateOut" class="btn btn-out" onclick="openPinPrompt('OUT')">บันทึกเวลารถออกจริง (Gate Out)</button>
+          <button id="btnGateIn" class="btn btn-in" onclick="openPinPrompt('IN')" style="display: none;">บันทึกเวลารถกลับเข้าจริง (Gate In)</button>
+
+          <div id="pinPanel" class="pin-panel">
+            <div id="pinPromptLabel" style="font-size: 14px; font-weight: 600;">กรอกรหัส PIN ป้อม รปภ.</div>
+            <input type="password" inputmode="numeric" maxlength="6" id="pinInput" class="pin-input" placeholder="••••">
+            <div id="pinError" style="color: #b91c1c; font-size: 13px; margin-bottom: 8px; display: none;"></div>
+            <div class="pin-actions">
+              <button class="btn-cancel" onclick="closePinPrompt()">ยกเลิก</button>
+              <button id="btnConfirmPin" class="btn-confirm" onclick="submitGateAction()">ยืนยันบันทึก</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPassId = "<?= passId ?>".trim();
+    let pendingAction = "";
+
+    window.onload = function() {
+      if (currentPassId) {
+        loadPass(currentPassId);
+      } else {
+        showNotFound("กรุณาสแกน QR Code หรือกรอกเลขที่ใบคำขอ");
+      }
+    };
+
+    function searchManual() {
+      const val = document.getElementById('manualIdInput').value.trim();
+      if (!val) return;
+      currentPassId = val;
+      document.getElementById('headerPassId').innerText = val;
+      document.getElementById('notFoundView').style.display = 'none';
+      document.getElementById('loadingView').style.display = 'block';
+      loadPass(val);
+    }
+
+    function loadPass(id) {
+      google.script.run
+        .withSuccessHandler(renderPass)
+        .withFailureHandler(err => showNotFound("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message))
+        .getPassData(id);
+    }
+
+    function showNotFound(msg) {
+      document.getElementById('loadingView').style.display = 'none';
+      document.getElementById('passView').style.display = 'none';
+      document.getElementById('notFoundView').style.display = 'block';
+      document.getElementById('notFoundMsg').innerText = msg;
+    }
+
+    function renderPass(res) {
+      document.getElementById('loadingView').style.display = 'none';
+      if (!res || !res.found) {
+        showNotFound(res ? res.message : "ไม่พบข้อมูล");
+        return;
+      }
+
+      const d = res.data;
+      document.getElementById('passView').style.display = 'block';
+      document.getElementById('headerPassId').innerText = d.Title || currentPassId;
+
+      const banner = document.getElementById('statusBanner');
+      const status = String(d.ApprovalStatus || '').trim();
+      banner.className = 'status-banner';
+
+      if (status.toLowerCase() === 'approve') {
+        banner.classList.add('status-approved');
+        banner.innerText = '✓ อนุมัติแล้ว (APPROVED)';
+      } else if (status.toLowerCase() === 'reject') {
+        banner.classList.add('status-rejected');
+        banner.innerText = '✕ ไม่อนุมัติ (REJECTED)';
+      } else {
+        banner.classList.add('status-pending');
+        banner.innerText = '! อยู่ระหว่างดำเนินการ (' + (status || 'Pending') + ')';
+      }
+
+      document.getElementById('valPlate').innerText = d.Plate || '-';
+      document.getElementById('valProvince').innerText = d.Province || '-';
+      const typeBrand = [d.VehicleType, d.Brand].filter(Boolean).join(' • ');
+      document.getElementById('valVehicleMeta').innerText = typeBrand || '-';
+
+      document.getElementById('valTimeOut').innerText = d.TimeOut || '-';
+      document.getElementById('valTimeReturn').innerText = d.TimeReturn || '-';
+      document.getElementById('valRequester').innerText = d.UserEmail || d.RequesterName || '-';
+      document.getElementById('valDept').innerText = d.DepartmentName || '-';
+      document.getElementById('valPurpose').innerText = d.Purpose || '-';
+      document.getElementById('valApprover').innerText = d.ManagerEmail || d.ApprovedBy || '-';
+      document.getElementById('valApprovedDate').innerText = d.ApprovedDate || '-';
+
+      const remarkBox = document.getElementById('remarkBox');
+      if (d.Remark && String(d.Remark).trim() !== '') {
+        remarkBox.style.display = 'block';
+        remarkBox.innerText = 'หมายเหตุ: ' + d.Remark;
+      } else {
+        remarkBox.style.display = 'none';
+      }
+
+      // แสดงส่วนปุ่มบันทึกเวลาป้อม รปภ. เฉพาะรายการที่อนุมัติแล้ว
+      const gateSection = document.getElementById('gateSection');
+      if (status.toLowerCase() === 'approve') {
+        gateSection.style.display = 'block';
+        updateGateUI(d.ActualTimeOut, d.ActualTimeIn);
+      } else {
+        gateSection.style.display = 'none';
+      }
+    }
+
+    function updateGateUI(actualOut, actualIn) {
+      const outLog = document.getElementById('actualOutLog');
+      const inLog = document.getElementById('actualInLog');
+      const btnOut = document.getElementById('btnGateOut');
+      const btnIn = document.getElementById('btnGateIn');
+
+      if (actualOut) {
+        outLog.style.display = 'flex';
+        outLog.innerHTML = '<span>เวลาออกจริง:</span><strong>' + actualOut + '</strong>';
+        btnOut.style.display = 'none';
+        btnIn.style.display = actualIn ? 'none' : 'block';
+      } else {
+        outLog.style.display = 'none';
+        btnOut.style.display = 'block';
+        btnIn.style.display = 'none';
+      }
+
+      if (actualIn) {
+        inLog.style.display = 'flex';
+        inLog.innerHTML = '<span>เวลากลับเข้าจริง:</span><strong>' + actualIn + '</strong>';
+      } else {
+        inLog.style.display = 'none';
+      }
+    }
+
+    function openPinPrompt(action) {
+      pendingAction = action;
+      document.getElementById('pinPromptLabel').innerText =
+        action === 'OUT' ? 'ยืนยันบันทึกเวลารถออกจริง (ใส่ PIN)' : 'ยืนยันบันทึกเวลารถกลับเข้าจริง (ใส่ PIN)';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').style.display = 'none';
+      document.getElementById('pinPanel').style.display = 'block';
+      document.getElementById('pinInput').focus();
+    }
+
+    function closePinPrompt() {
+      document.getElementById('pinPanel').style.display = 'none';
+      pendingAction = '';
+    }
+
+    function submitGateAction() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('pinError');
+      if (!pin) {
+        errEl.innerText = 'กรุณากรอกรหัส PIN';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmPin');
+      btn.disabled = true;
+      btn.innerText = 'กำลังบันทึก...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.innerText = 'ยืนยันบันทึก';
+          if (!res || !res.success) {
+            errEl.innerText = res ? res.message : 'บันทึกไม่สำเร็จ';
+            errEl.style.display = 'block';
+            return;
+          }
+          closePinPrompt();
+          if (res.data) {
+            updateGateUI(res.data.ActualTimeOut, res.data.ActualTimeIn);
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerText = 'ยืนยันบันทึก';
+          errEl.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+          errEl.style.display = 'block';
+        })
+        .recordGateAction(currentPassId, pendingAction, pin);
+    }
+  </script>
+</body>
+</html>
