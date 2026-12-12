@@ -15,6 +15,10 @@
       --danger-text: #b91c1c;
       --warn-bg: #fef3c7;
       --warn-text: #b45309;
+      --out-color: #d97706;
+      --out-hover: #b45309;
+      --in-color: #0284c7;
+      --in-hover: #0369a1;
       --bg-page: #f1f5f9;
       --text-main: #0f172a;
       --text-muted: #64748b;
@@ -121,63 +125,141 @@
       color: #92400e;
     }
 
+    /* ส่วนบันทึกเวลาเข้า-ออกหน้าป้อม รปภ. */
     .gate-section {
       margin-top: 18px;
       padding-top: 16px;
       border-top: 2px solid var(--border-color);
     }
-    .gate-title { font-size: 14px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px; }
-    .gate-log {
-      font-size: 13px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      color: #166534;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
+    .gate-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .gate-btn {
       display: flex;
-      justify-content: space-between;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 10px;
       border: none;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 14px;
+      color: #ffffff;
       cursor: pointer;
-      margin-top: 8px;
+      min-height: 104px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-out { background: var(--primary-dark); color: #ffffff; }
-    .btn-in  { background: #0284c7; color: #ffffff; }
-    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 13px; padding: 10px; margin-top: 14px; }
+    .gate-btn:active { transform: scale(0.97); opacity: 0.9; }
+    .gate-btn-out { background: var(--out-color); }
+    .gate-btn-in  { background: var(--in-color); }
 
+    .gate-btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .gate-btn-label {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .gate-btn-sub {
+      font-size: 11px;
+      opacity: 0.92;
+      margin-top: 3px;
+    }
+
+    /* การ์ดแสดงผลเมื่อบันทึกเวลาแล้ว */
+    .gate-done-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .gate-done-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #15803d;
+      margin-bottom: 4px;
+    }
+    .gate-done-time {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    /* PIN Modal */
     .pin-panel {
       display: none;
-      margin-top: 12px;
+      margin-top: 14px;
       background: #f8fafc;
       border: 1.5px solid #94a3b8;
       border-radius: 12px;
       padding: 14px;
       text-align: center;
     }
+    .pin-action-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .badge-out { background: var(--out-color); }
+    .badge-in  { background: var(--in-color); }
+
     .pin-input {
-      width: 160px;
-      font-size: 20px;
+      width: 170px;
+      font-size: 22px;
       letter-spacing: 6px;
       text-align: center;
       padding: 8px;
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
-      margin: 10px 0;
+      margin: 8px 0 10px;
+      background: #ffffff;
     }
     .pin-actions { display: flex; gap: 8px; }
-    .pin-actions button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+    .pin-actions button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .btn-confirm { background: var(--primary-dark); color: #fff; }
     .btn-cancel  { background: #cbd5e1; color: #1e293b; }
 
+    /* State & Reload */
     .center-box { padding: 36px 20px; text-align: center; }
     .spinner {
       width: 36px; height: 36px; border: 4px solid #e2e8f0;
@@ -185,9 +267,16 @@
       animation: spin 0.8s linear infinite; margin: 0 auto 12px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .search-input {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1;
-      border-radius: 10px; font-size: 15px; margin-top: 12px; text-align: center;
+    .btn-reload {
+      margin-top: 14px;
+      padding: 10px 20px;
+      background: var(--primary-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -204,11 +293,10 @@
       <div style="color: #475569; font-size: 14px;">กำลังค้นหาข้อมูลในระบบ...</div>
     </div>
 
-    <!-- หน้าจอค้นหา / ไม่พบข้อมูล -->
+    <!-- หน้าจอไม่พบข้อมูล / ข้อผิดพลาด -->
     <div id="notFoundView" class="center-box" style="display: none;">
       <div id="notFoundMsg" style="color: #b91c1c; font-weight: 600; font-size: 15px;"></div>
-      <input type="text" id="manualIdInput" class="search-input" placeholder="กรอกเลขที่ใบคำขอ เช่น OUT-20261211-101725">
-      <button class="btn btn-out" onclick="searchManual()">ค้นหาข้อมูล</button>
+      <button id="btnReload" class="btn-reload" onclick="reloadCurrentPass()" style="display: none;">โหลดข้อมูลอีกครั้ง</button>
     </div>
 
     <!-- หน้าจอแสดงผลข้อมูล E-Pass -->
@@ -262,14 +350,17 @@
         <!-- ส่วนบันทึกเวลาเข้า-ออกหน้าป้อม รปภ. -->
         <div id="gateSection" class="gate-section" style="display: none;">
           <div class="gate-title">บันทึกเวลาเข้า–ออกหน้าป้อม รปภ.</div>
-          <div id="actualOutLog" class="gate-log" style="display: none;"></div>
-          <div id="actualInLog" class="gate-log" style="display: none;"></div>
 
-          <button id="btnGateOut" class="btn btn-out" onclick="openPinPrompt('OUT')">บันทึกเวลารถออกจริง (Gate Out)</button>
-          <button id="btnGateIn" class="btn btn-in" onclick="openPinPrompt('IN')" style="display: none;">บันทึกเวลารถกลับเข้าจริง (Gate In)</button>
+          <div class="gate-grid">
+            <!-- ช่องซ้าย: บันทึกเวลาออก -->
+            <div id="slotOut"></div>
+            <!-- ช่องขวา: บันทึกเวลาเข้า -->
+            <div id="slotIn"></div>
+          </div>
 
           <div id="pinPanel" class="pin-panel">
-            <div id="pinPromptLabel" style="font-size: 14px; font-weight: 600;">กรอกรหัส PIN ป้อม รปภ.</div>
+            <div><span id="pinActionBadge" class="pin-action-badge"></span></div>
+            <div style="font-size: 13px; color: #334155;">กรอกรหัส PIN ป้อม รปภ. เพื่อยืนยัน</div>
             <input type="password" inputmode="numeric" maxlength="6" id="pinInput" class="pin-input" placeholder="••••">
             <div id="pinError" style="color: #b91c1c; font-size: 13px; margin-bottom: 8px; display: none;"></div>
             <div class="pin-actions">
@@ -278,8 +369,6 @@
             </div>
           </div>
         </div>
-
-        <button class="btn btn-secondary" onclick="resetToSearch()">ค้นหาเลขที่ใบคำขออื่น</button>
       </div>
     </div>
   </div>
@@ -298,30 +387,20 @@
         document.getElementById('headerPassId').innerText = idFromUrl;
         loadPass(idFromUrl);
       } else {
-        document.getElementById('headerPassId').innerText = "ค้นหาใบผ่านนำรถออก";
-        showNotFound("กรุณาสแกน QR Code หรือกรอกเลขที่ใบคำขอ");
+        document.getElementById('headerPassId').innerText = "ไม่พบรหัสเอกสาร";
+        showNotFound("กรุณาสแกน QR Code จากบัตรผ่านนำรถออก (E-Pass)", false);
       }
+
+      document.getElementById('pinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitGateAction();
+      });
     });
 
-    function searchManual() {
-      const val = document.getElementById('manualIdInput').value.trim();
-      if (!val) return;
-      currentPassId = val;
-      // อัปเดต URL บนเบราว์เซอร์โดยไม่รีเฟรชหน้า
-      const newUrl = window.location.pathname + '?id=' + encodeURIComponent(val);
-      window.history.replaceState({}, '', newUrl);
-
-      document.getElementById('headerPassId').innerText = val;
+    function reloadCurrentPass() {
+      if (!currentPassId) return;
       document.getElementById('notFoundView').style.display = 'none';
       document.getElementById('loadingView').style.display = 'block';
-      loadPass(val);
-    }
-
-    function resetToSearch() {
-      document.getElementById('passView').style.display = 'none';
-      document.getElementById('manualIdInput').value = '';
-      document.getElementById('headerPassId').innerText = "ค้นหาใบผ่านนำรถออก";
-      showNotFound("กรอกเลขที่ใบคำขอที่ต้องการตรวจสอบ");
+      loadPass(currentPassId);
     }
 
     async function loadPass(id) {
@@ -330,21 +409,22 @@
         const data = await res.json();
         renderPass(data);
       } catch (err) {
-        showNotFound("ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+        showNotFound("ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่อีกครั้ง", true);
       }
     }
 
-    function showNotFound(msg) {
+    function showNotFound(msg, canRetry) {
       document.getElementById('loadingView').style.display = 'none';
       document.getElementById('passView').style.display = 'none';
       document.getElementById('notFoundView').style.display = 'block';
       document.getElementById('notFoundMsg').innerText = msg;
+      document.getElementById('btnReload').style.display = canRetry ? 'inline-block' : 'none';
     }
 
     function renderPass(res) {
       document.getElementById('loadingView').style.display = 'none';
       if (!res || !res.found) {
-        showNotFound(res ? res.message : "ไม่พบข้อมูลในระบบ");
+        showNotFound(res ? res.message : "ไม่พบข้อมูลในระบบ", true);
         return;
       }
 
@@ -398,34 +478,57 @@
     }
 
     function updateGateUI(actualOut, actualIn) {
-      const outLog = document.getElementById('actualOutLog');
-      const inLog = document.getElementById('actualInLog');
-      const btnOut = document.getElementById('btnGateOut');
-      const btnIn = document.getElementById('btnGateIn');
+      const slotOut = document.getElementById('slotOut');
+      const slotIn = document.getElementById('slotIn');
 
       if (actualOut) {
-        outLog.style.display = 'flex';
-        outLog.innerHTML = '<span>เวลาออกจริง:</span><strong>' + actualOut + '</strong>';
-        btnOut.style.display = 'none';
-        btnIn.style.display = actualIn ? 'none' : 'block';
+        slotOut.innerHTML = `
+          <div class="gate-done-card">
+            <div class="gate-done-badge">✓ บันทึกเวลาออกแล้ว</div>
+            <div class="gate-done-time">${actualOut}</div>
+          </div>
+        `;
       } else {
-        outLog.style.display = 'none';
-        btnOut.style.display = 'block';
-        btnIn.style.display = 'none';
+        slotOut.innerHTML = `
+          <button type="button" class="gate-btn gate-btn-out" onclick="openPinPrompt('OUT')">
+            <div class="gate-btn-icon">↗</div>
+            <div class="gate-btn-label">บันทึกเวลาออก</div>
+            <div class="gate-btn-sub">รถออกนอกโรงงาน</div>
+          </button>
+        `;
       }
 
       if (actualIn) {
-        inLog.style.display = 'flex';
-        inLog.innerHTML = '<span>เวลากลับเข้าจริง:</span><strong>' + actualIn + '</strong>';
+        slotIn.innerHTML = `
+          <div class="gate-done-card">
+            <div class="gate-done-badge">✓ บันทึกเวลาเข้าแล้ว</div>
+            <div class="gate-done-time">${actualIn}</div>
+          </div>
+        `;
       } else {
-        inLog.style.display = 'none';
+        slotIn.innerHTML = `
+          <button type="button" class="gate-btn gate-btn-in" onclick="openPinPrompt('IN')">
+            <div class="gate-btn-icon">↙</div>
+            <div class="gate-btn-label">บันทึกเวลาเข้า</div>
+            <div class="gate-btn-sub">รถกลับเข้าโรงงาน</div>
+          </button>
+        `;
       }
     }
 
     function openPinPrompt(action) {
       pendingAction = action;
-      document.getElementById('pinPromptLabel').innerText =
-        action === 'OUT' ? 'ยืนยันบันทึกเวลารถออกจริง (ใส่ PIN)' : 'ยืนยันบันทึกเวลารถกลับเข้าจริง (ใส่ PIN)';
+      const badge = document.getElementById('pinActionBadge');
+      badge.className = 'pin-action-badge';
+
+      if (action === 'OUT') {
+        badge.classList.add('badge-out');
+        badge.innerText = '↗ กำลังบันทึก: เวลาออก (OUT)';
+      } else {
+        badge.classList.add('badge-in');
+        badge.innerText = '↙ กำลังบันทึก: เวลาเข้า (IN)';
+      }
+
       document.getElementById('pinInput').value = '';
       document.getElementById('pinError').style.display = 'none';
       document.getElementById('pinPanel').style.display = 'block';
@@ -451,7 +554,6 @@
       btn.innerText = 'กำลังบันทึก...';
 
       try {
-        // ใช้ text/plain เพื่อเลี่ยง CORS preflight ของ Google Apps Script
         const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
