@@ -398,4 +398,92 @@
     }
 
     function updateGateUI(actualOut, actualIn) {
-      const outLog = document.getElementById('actualOut
+      const outLog = document.getElementById('actualOutLog');
+      const inLog = document.getElementById('actualInLog');
+      const btnOut = document.getElementById('btnGateOut');
+      const btnIn = document.getElementById('btnGateIn');
+
+      if (actualOut) {
+        outLog.style.display = 'flex';
+        outLog.innerHTML = '<span>เวลาออกจริง:</span><strong>' + actualOut + '</strong>';
+        btnOut.style.display = 'none';
+        btnIn.style.display = actualIn ? 'none' : 'block';
+      } else {
+        outLog.style.display = 'none';
+        btnOut.style.display = 'block';
+        btnIn.style.display = 'none';
+      }
+
+      if (actualIn) {
+        inLog.style.display = 'flex';
+        inLog.innerHTML = '<span>เวลากลับเข้าจริง:</span><strong>' + actualIn + '</strong>';
+      } else {
+        inLog.style.display = 'none';
+      }
+    }
+
+    function openPinPrompt(action) {
+      pendingAction = action;
+      document.getElementById('pinPromptLabel').innerText =
+        action === 'OUT' ? 'ยืนยันบันทึกเวลารถออกจริง (ใส่ PIN)' : 'ยืนยันบันทึกเวลารถกลับเข้าจริง (ใส่ PIN)';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').style.display = 'none';
+      document.getElementById('pinPanel').style.display = 'block';
+      document.getElementById('pinInput').focus();
+    }
+
+    function closePinPrompt() {
+      document.getElementById('pinPanel').style.display = 'none';
+      pendingAction = '';
+    }
+
+    async function submitGateAction() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('pinError');
+      if (!pin) {
+        errEl.innerText = 'กรุณากรอกรหัส PIN';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmPin');
+      btn.disabled = true;
+      btn.innerText = 'กำลังบันทึก...';
+
+      try {
+        // ใช้ text/plain เพื่อเลี่ยง CORS preflight ของ Google Apps Script
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'gate',
+            passId: currentPassId,
+            actionType: pendingAction,
+            pin: pin
+          })
+        });
+
+        const res = await response.json();
+        btn.disabled = false;
+        btn.innerText = 'ยืนยันบันทึก';
+
+        if (!res || !res.success) {
+          errEl.innerText = res ? res.message : 'บันทึกไม่สำเร็จ';
+          errEl.style.display = 'block';
+          return;
+        }
+
+        closePinPrompt();
+        if (res.data) {
+          updateGateUI(res.data.ActualTimeOut, res.data.ActualTimeIn);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'ยืนยันบันทึก';
+        errEl.innerText = 'เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message;
+        errEl.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
